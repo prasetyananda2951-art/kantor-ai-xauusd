@@ -1,668 +1,5 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kantor AI Agent Trading XAUUSD - M5 Scalping</title>
-  <style>
-    :root {
-      --bg-dark: #141824;
-      --panel-bg: #1e2536;
-      --card-bg: #263047;
-      --accent-gold: #f5b942;
-      --accent-green: #22c55e;
-      --accent-blue: #38bdf8;
-      --accent-red: #ef4444;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --border: #334155;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: "Courier New", Courier, monospace;
-      background: radial-gradient(circle at top, #1d263b 0%, var(--bg-dark) 70%);
-      color: var(--text-main);
-      min-height: 100vh;
-      padding: 16px;
-    }
-
-    .container {
-      max-width: 1060px;
-      margin: 0 auto;
-    }
-
-    header {
-      background: var(--panel-bg);
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 20px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      animation: fadeSlideIn 0.45s ease-out;
-    }
-
-    .title-group h1 {
-      font-size: 1.2rem;
-      color: var(--accent-gold);
-      letter-spacing: 0.5px;
-    }
-
-    .title-group p {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-    }
-
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--accent-blue);
-    }
-
-    .dot.ok {
-      background: var(--accent-green);
-      box-shadow: 0 0 8px var(--accent-green);
-      animation: pulseDot 1.8s infinite;
-    }
-
-    .dot.syncing {
-      background: var(--accent-gold);
-      animation: spinPulse 0.7s linear infinite;
-    }
-
-    .dot.err {
-      background: var(--accent-red);
-      box-shadow: 0 0 8px var(--accent-red);
-    }
-
-    button, select {
-      font-family: inherit;
-      font-size: 0.8rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      background: var(--card-bg);
-      color: var(--text-main);
-      cursor: pointer;
-      transition: transform 0.15s ease, filter 0.15s ease, border-color 0.2s ease;
-    }
-
-    button:hover, select:hover {
-      filter: brightness(1.08);
-      border-color: var(--accent-blue);
-    }
-
-    button:active {
-      transform: scale(0.97);
-    }
-
-    button.primary {
-      background: var(--accent-gold);
-      color: #111827;
-      font-weight: bold;
-      border-color: var(--accent-gold);
-    }
-
-    /* Panel Sinyal Eksekusi M5 */
-    .signal-panel {
-      background: var(--panel-bg);
-      border: 2px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 20px;
-      margin-bottom: 16px;
-      position: relative;
-      overflow: hidden;
-      animation: fadeSlideIn 0.55s ease-out;
-    }
-
-    .signal-panel::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: -100%;
-      width: 100%;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
-      animation: scanLine 4.5s linear infinite;
-    }
-
-    .signal-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .signal-title {
-      font-size: 0.95rem;
-      color: var(--accent-blue);
-      font-weight: bold;
-    }
-
-    .action-badge {
-      padding: 8px 18px;
-      border-radius: 10px;
-      font-size: 1.02rem;
-      font-weight: bold;
-      letter-spacing: 1px;
-      background: rgba(56, 189, 248, 0.15);
-      border: 2px solid var(--accent-blue);
-      color: var(--accent-blue);
-    }
-
-    .action-badge.buy {
-      background: rgba(34, 197, 94, 0.18);
-      border-color: var(--accent-green);
-      color: var(--accent-green);
-      animation: glowGreen 2.2s ease-in-out infinite;
-    }
-
-    .action-badge.sell {
-      background: rgba(239, 68, 68, 0.18);
-      border-color: var(--accent-red);
-      color: var(--accent-red);
-      animation: glowRed 2.2s ease-in-out infinite;
-    }
-
-    .action-badge.wait {
-      background: rgba(245, 185, 66, 0.16);
-      border-color: var(--accent-gold);
-      color: var(--accent-gold);
-      animation: glowGold 2.6s ease-in-out infinite;
-    }
-
-    .levels-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .level-box {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-
-    .level-box:hover {
-      transform: translateY(-2px);
-      border-color: #475569;
-    }
-
-    .level-box span {
-      display: block;
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .level-box strong {
-      font-size: 1.05rem;
-      color: var(--text-main);
-    }
-
-    .level-box.sl strong { color: var(--accent-red); }
-    .level-box.tp strong { color: var(--accent-green); }
-    .level-box.entry strong { color: var(--accent-blue); }
-    .level-box.rr strong { color: var(--accent-gold); }
-
-    .reason-box {
-      background: #0d1320;
-      border-left: 4px solid var(--accent-gold);
-      border-top: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
-    }
-
-    .reason-box h3 {
-      font-size: 0.82rem;
-      color: var(--accent-gold);
-      margin-bottom: 6px;
-    }
-
-    .reason-box p {
-      font-size: 0.85rem;
-      line-height: 1.55;
-      color: #e2e8f0;
-    }
-
-    /* Kantor Agen */
-    .office-stage {
-      background: linear-gradient(180deg, #1b2336 0%, #151b29 100%);
-      border: 2px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 20px;
-      margin-bottom: 16px;
-      animation: fadeSlideIn 0.65s ease-out;
-    }
-
-    .office-banner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px dashed var(--border);
-      font-size: 0.82rem;
-    }
-
-    .live-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--accent-green);
-      font-weight: bold;
-    }
-
-    .live-tag::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent-green);
-      animation: pulseDot 1.2s infinite;
-    }
-
-    .agents-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
-    }
-
-    .agent-desk {
-      background: var(--card-bg);
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      transition: transform 0.25s ease, border-color 0.25s ease;
-    }
-
-    .agent-desk:hover {
-      transform: translateY(-4px);
-      border-color: var(--accent-blue);
-    }
-
-    .speech-bubble {
-      background: #0f172a;
-      border: 1px solid var(--accent-blue);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.82rem;
-      line-height: 1.45;
-      margin-bottom: 12px;
-      min-height: 54px;
-      position: relative;
-      animation: floatBubble 3.4s ease-in-out infinite;
-    }
-
-    .agent-desk:nth-child(2) .speech-bubble {
-      animation-delay: 0.7s;
-    }
-
-    .agent-desk:nth-child(3) .speech-bubble {
-      animation-delay: 1.4s;
-    }
-
-    .speech-bubble::after {
-      content: "";
-      position: absolute;
-      bottom: -7px;
-      left: 22px;
-      width: 12px;
-      height: 12px;
-      background: #0f172a;
-      border-right: 1px solid var(--accent-blue);
-      border-bottom: 1px solid var(--accent-blue);
-      transform: rotate(45deg);
-    }
-
-    .avatar-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .pixel-avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 8px;
-      display: grid;
-      place-items: center;
-      font-weight: bold;
-      font-size: 0.88rem;
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      flex-shrink: 0;
-      animation: gentleBob 2.6s ease-in-out infinite;
-    }
-
-    .av-scalper { background: #0ea5e9; color: #082f49; }
-    .av-risk { background: #f59e0b; color: #451a03; animation-delay: 0.5s; }
-    .av-head { background: #22c55e; color: #052e16; animation-delay: 1s; }
-
-    .agent-meta h3 { font-size: 0.9rem; color: var(--text-main); }
-    .agent-meta span { font-size: 0.74rem; color: var(--text-muted); }
-
-    /* Laporan Mentah Lengkap */
-    .report-panel {
-      background: var(--panel-bg);
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 20px;
-      animation: fadeSlideIn 0.75s ease-out;
-    }
-
-    .report-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .report-header h2 { font-size: 0.95rem; color: var(--accent-blue); }
-    .meta-time { font-size: 0.76rem; color: var(--text-muted); }
-
-    pre {
-      background: #0d1320;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      white-space: pre-wrap;
-      word-break: break-word;
-      font-size: 0.82rem;
-      line-height: 1.55;
-      color: #e2e8f0;
-      max-height: 360px;
-      overflow-y: auto;
-    }
-
-    .error-note {
-      margin-top: 8px;
-      font-size: 0.78rem;
-      color: #fca5a5;
-      min-height: 18px;
-    }
-
-    /* Highlight saat data baru terdeteksi */
-    .flash-update {
-      animation: flashHighlight 0.85s ease;
-    }
-
-    /* Keyframes Animasi Ringan */
-    @keyframes fadeSlideIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.35); opacity: 0.65; }
-    }
-
-    @keyframes spinPulse {
-      0%, 100% { transform: scale(0.9); opacity: 0.7; }
-      50% { transform: scale(1.25); opacity: 1; }
-    }
-
-    @keyframes scanLine {
-      0% { left: -100%; }
-      100% { left: 100%; }
-    }
-
-    @keyframes floatBubble {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-3px); }
-    }
-
-    @keyframes gentleBob {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-2px); }
-    }
-
-    @keyframes glowGreen {
-      0%, 100% { box-shadow: 0 0 0 rgba(34, 197, 94, 0); }
-      50% { box-shadow: 0 0 14px rgba(34, 197, 94, 0.35); }
-    }
-
-    @keyframes glowRed {
-      0%, 100% { box-shadow: 0 0 0 rgba(239, 68, 68, 0); }
-      50% { box-shadow: 0 0 14px rgba(239, 68, 68, 0.35); }
-    }
-
-    @keyframes glowGold {
-      0%, 100% { box-shadow: 0 0 0 rgba(245, 185, 66, 0); }
-      50% { box-shadow: 0 0 12px rgba(245, 185, 66, 0.28); }
-    }
-
-    @keyframes flashHighlight {
-      0% { box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.75); }
-      100% { box-shadow: none; }
-    }
-
-    /* Mode hemat animasi */
-    body.no-anim *,
-    body.no-anim *::before,
-    body.no-anim *::after {
-      animation: none !important;
-      transition: none !important;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header>
-      <div class="title-group">
-        <h1>KANTOR AI AGENT TRADING XAUUSD</h1>
-        <p>Fokus Scalping: <strong>Timeframe M5</strong> • Bin ID: <code>6b232fd61b791d55a1f95548</code></p>
-      </div>
-
-      <div class="controls">
-        <div class="pill">
-          <span id="statusDot" class="dot"></span>
-          <span id="connText">Menghubungkan...</span>
-        </div>
-
-        <select id="pollInterval" title="Interval auto-polling">
-          <option value="10000">Auto: 10 detik</option>
-          <option value="30000" selected>Auto: 30 detik</option>
-          <option value="60000">Auto: 60 detik</option>
-          <option value="0">Manual saja</option>
-        </select>
-
-        <button id="animToggleBtn" type="button" title="Aktifkan/Matikan animasi">Animasi: ON</button>
-        <button id="refreshBtn" class="primary" type="button">Sync Sekarang</button>
-      </div>
-    </header>
-
-    <section id="signalPanel" class="signal-panel">
-      <div class="signal-top">
-        <div class="signal-title">KEPUTUSAN EKSEKUSI SCALPING (M5)</div>
-        <div id="actionBadge" class="action-badge">MEMUAT SINYAL...</div>
-      </div>
-
-      <div class="levels-grid">
-        <div class="level-box entry">
-          <span>HARGA ENTRY (M5)</span>
-          <strong id="entryPrice">-</strong>
-        </div>
-        <div class="level-box sl">
-          <span>STOP LOSS (SL)</span>
-          <strong id="slPrice">-</strong>
-        </div>
-        <div class="level-box tp">
-          <span>TAKE PROFIT (TP)</span>
-          <strong id="tpPrice">-</strong>
-        </div>
-        <div class="level-box rr">
-          <span>RISK : REWARD</span>
-          <strong id="rrRatio">-</strong>
-        </div>
-      </div>
-
-      <div class="reason-box">
-        <h3>Alasan Pemilihan Keputusan (Analisa M5):</h3>
-        <p id="reasonText">Menunggu alasan teknikal dari Head of Desk...</p>
-      </div>
-    </section>
-
-    <section class="office-stage">
-      <div class="office-banner">
-        <div>Status Pipeline: <strong id="pipelineStatus">MENUNGGU DATA</strong></div>
-        <div class="live-tag">M5 SCALPING MONITOR</div>
-      </div>
-
-      <div class="agents-grid">
-        <div class="agent-desk">
-          <div id="scalperBubble" class="speech-bubble">
-            Memindai momentum &amp; price action M5...
-          </div>
-          <div class="avatar-row">
-            <div class="pixel-avatar av-scalper">TS</div>
-            <div class="agent-meta">
-              <h3>Technical Scalper</h3>
-              <span>Gemini • Fokus Candle M5</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="agent-desk">
-          <div id="riskBubble" class="speech-bubble">
-            Memeriksa jarak SL/TP &amp; rasio R:R minimal 1:1.5...
-          </div>
-          <div class="avatar-row">
-            <div class="pixel-avatar av-risk">RM</div>
-            <div class="agent-meta">
-              <h3>Risk Manager</h3>
-              <span>Gemini • Audit Risiko M5</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="agent-desk">
-          <div id="headBubble" class="speech-bubble">
-            Menyusun keputusan BUY / SELL / NO TRADE...
-          </div>
-          <div class="avatar-row">
-            <div class="pixel-avatar av-head">HD</div>
-            <div class="agent-meta">
-              <h3>Head of Desk</h3>
-              <span>Gemini • Keputusan Final</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="report-panel">
-      <div class="report-header">
-        <h2>Log Lengkap Head of Desk</h2>
-        <div id="updatedAtText" class="meta-time">Terakhir diperbarui: -</div>
-      </div>
-      <pre id="rawReportBox">Mengambil data terbaru dari JSONBin...</pre>
-      <div id="errorNote" class="error-note"></div>
-    </section>
-  </div>
-
-  <script>
-    const BIN_ID = "6b232fd61b791d55a1f95548";
-    const LATEST_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}/latest`;
-
-    const statusDot = document.getElementById("statusDot");
-    const connText = document.getElementById("connText");
-    const pollSelect = document.getElementById("pollInterval");
-    const animToggleBtn = document.getElementById("animToggleBtn");
-    const refreshBtn = document.getElementById("refreshBtn");
-    const signalPanel = document.getElementById("signalPanel");
-
-    const actionBadge = document.getElementById("actionBadge");
-    const entryPrice = document.getElementById("entryPrice");
-    const slPrice = document.getElementById("slPrice");
-    const tpPrice = document.getElementById("tpPrice");
-    const rrRatio = document.getElementById("rrRatio");
-    const reasonText = document.getElementById("reasonText");
-
-    const pipelineStatus = document.getElementById("pipelineStatus");
-    const scalperBubble = document.getElementById("scalperBubble");
-    const riskBubble = document.getElementById("riskBubble");
-    const headBubble = document.getElementById("headBubble");
-    const rawReportBox = document.getElementById("rawReportBox");
-    const updatedAtText = document.getElementById("updatedAtText");
-    const errorNote = document.getElementById("errorNote");
-
-    let timerId = null;
-    let lastSignature = "";
-
-    function normalizeEscapedNewlines(str) {
-      if (typeof str !== "string") return "";
-      return str.replace(/\\n/g, "\n").replace(/\r\n/g, "\n");
-    }
-
-    function extractField(text, labelRegex) {
-      const match = (text || "").match(labelRegex);
-      return match && match[1] ? match[1].trim() : null;
-    }
-
-    function triggerFlash() {
-      if (document.body.classList.contains("no-anim")) return;
-      signalPanel.classList.remove("flash-update");
-      void signalPanel.offsetWidth;
-      signalPanel.classList.add("flash-update");
-    }
-
-    function parseSignalDetails(data, rawText) {
-      const text = rawText || "";
-
-      const decision = data.decision || extractField(text, /(?:KEPUTUSAN|ACTION|SINYAL)\s*:\s*([^\n]+)/i);
-      const entry = data.entry || extractField(text, /(?:ENTRY|HARGA ENTRY)\s*:\s*([^\n]+)/i) || "-";
-      const sl = data.sl || extractField(text, /(?:SL|STOP LOSS)\s*:\s*([^\n]+)/i) || "-";
-      const tp = data.tp || extractField(text, /(?:TP|TAKE PROFIT)\s*:\s*([^\n]+)/i) || "-";
-      const rr = data.rr || extractField(text, /(?:RR|R:R|RISK REWARD)\s*:\s*([^\n]+)/i) || "-";
-      const reason = data.reason || extractField(text, /(?:ALASAN|REASON|ANALISA)\s*:\s*([\s\S]+)/i);
-
-      const upperCheck = `${decision || ""} ${text}`.toUpperCase();
-      let badgeLabel = "NO TRADE / WAIT";
-      let badgeClass = "action-badge wait";
-
       if (decision) {
-        const upDec = decision.toUpperCase();
+        const upDec = String(decision).toUpperCase();
         if (upDec.includes("BUY")) {
           badgeLabel = "BUY XAUUSD (M5)";
           badgeClass = "action-badge buy";
@@ -684,90 +21,77 @@
         badgeClass = "action-badge sell";
       }
 
-      actionBadge.textContent = badgeLabel;
-      actionBadge.className = badgeClass;
-      entryPrice.textContent = entry;
-      slPrice.textContent = sl;
-      tpPrice.textContent = tp;
-      rrRatio.textContent = rr;
-      reasonText.textContent = reason
-        ? reason.trim()
-        : (text || "Belum ada alasan terperinci pada laporan terakhir.");
-    }
+      // Ekstrak field dari rawText bila berbentuk JSON atau string dictionary ('key': 'value')
+      function extractStructuredField(rawStr, key) {
+        if (!rawStr) return null;
+        const cleaned = String(rawStr)
+          .replace(/^```(?:json)?\s*/i, "")
+          .replace(/```$/i, "")
+          .trim();
 
-    function renderRecord(record) {
-      const data = record && typeof record === "object" ? record : {};
-      const rawConverted = typeof data.raw_report === "string"
-        ? normalizeEscapedNewlines(data.raw_report)
-        : JSON.stringify(data.raw_report || data, null, 2);
-
-      const signature = `${data.updated_at || ""}|${rawConverted}`;
-      if (signature !== lastSignature) {
-        lastSignature = signature;
-        triggerFlash();
-      }
-
-      pipelineStatus.textContent = data.status || "AKTIF";
-      scalperBubble.textContent = data.scalper_status || "Analisis struktur & momentum M5 selesai";
-      riskBubble.textContent = data.risk_status || "Audit SL/TP & R:R minimal 1:1.5 selesai";
-      headBubble.textContent = data.head_status || "Keputusan scalping M5 dikemas kini";
-      rawReportBox.textContent = rawConverted;
-      updatedAtText.textContent = `Terakhir diperbarui: ${data.updated_at || new Date().toLocaleString("id-ID")}`;
-
-      parseSignalDetails(data, rawConverted);
-    }
-
-    async function fetchLatestBin() {
-      statusDot.className = "dot syncing";
-      connText.textContent = "Menyinkronkan...";
-      errorNote.textContent = "";
-
-      try {
-        const res = await fetch(`${LATEST_URL}?_t=${Date.now()}`, {
-          method: "GET",
-          cache: "no-store"
-        });
-
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status} saat membaca bin ${BIN_ID}`);
+        try {
+          const obj = JSON.parse(cleaned);
+          if (obj && typeof obj === "object" && obj[key] !== undefined && obj[key] !== null) {
+            return String(obj[key]).trim();
+          }
+        } catch (_) {
+          // Lanjut ke pencocokan pola string kutip tunggal/ganda
         }
 
-        const json = await res.json();
-        const record = json.record ?? json;
-        renderRecord(record);
+        const singleQuote = cleaned.match(
+          new RegExp(`'${key}'\\s*:\\s*'([\\s\\S]*?)'\\s*(?:,\\s*'[^']+'\\s*:|\\s*\\})`)
+        );
+        if (singleQuote && singleQuote[1] !== undefined) {
+          return singleQuote[1].replace(/\\'/g, "'").trim();
+        }
 
-        statusDot.className = "dot ok";
-        const jam = new Date().toLocaleTimeString("id-ID");
-        connText.textContent = `Terhubung • Sync ${jam}`;
-      } catch (err) {
-        statusDot.className = "dot err";
-        connText.textContent = "Gagal terhubung";
-        errorNote.textContent = `Catatan koneksi: ${err.message}`;
+        const doubleQuote = cleaned.match(
+          new RegExp(`"${key}"\\s*:\\s*"([\\s\\S]*?)"\\s*(?:,\\s*"[^"]+"\\s*:|\\s*\\})`)
+        );
+        if (doubleQuote && doubleQuote[1] !== undefined) {
+          return doubleQuote[1].replace(/\\"/g, '"').trim();
+        }
+
+        const plainVal = cleaned.match(
+          new RegExp(`['"]?${key}['"]?\\s*:\\s*(null|true|false|-?\\d+(?:\\.\\d+)?)`, "i")
+        );
+        if (plainVal && plainVal[1] !== undefined) {
+          return plainVal[1].toLowerCase() === "null" ? "-" : plainVal[1];
+        }
+
+        return null;
       }
+
+      const finalEntry = (entry && entry !== "-")
+        ? entry
+        : (extractStructuredField(text, "entry") || "-");
+      const finalSl = (sl && sl !== "-")
+        ? sl
+        : (extractStructuredField(text, "sl") || "-");
+      const finalTp = (tp && tp !== "-")
+        ? tp
+        : (extractStructuredField(text, "tp") || "-");
+      const finalRr = (rr && rr !== "-")
+        ? rr
+        : (extractStructuredField(text, "rr") || "-");
+
+      const extractedReasoning = extractStructuredField(text, "reasoning")
+        || extractStructuredField(text, "reason");
+
+      let cleanReason = (reason && reason.trim())
+        ? reason.trim()
+        : (extractedReasoning || "");
+
+      // Jika cleanReason masih berupa objek/string berkurung {...} dengan 'reasoning', ambil isinya saja
+      if (/^\s*\{[\s\S]*'reasoning'\s*:/i.test(cleanReason) || /^\s*\{[\s\S]*"reasoning"\s*:/i.test(cleanReason)) {
+        cleanReason = extractStructuredField(cleanReason, "reasoning") || cleanReason;
+      }
+
+      actionBadge.textContent = badgeLabel;
+      actionBadge.className = badgeClass;
+      entryPrice.textContent = finalEntry;
+      slPrice.textContent = finalSl;
+      tpPrice.textContent = finalTp;
+      rrRatio.textContent = finalRr;
+      reasonText.textContent = cleanReason || "Belum ada alasan terperinci pada laporan terakhir.";
     }
-
-    function setupPolling() {
-      if (timerId) {
-        clearInterval(timerId);
-        timerId = null;
-      }
-      const intervalMs = Number(pollSelect.value);
-      if (intervalMs > 0) {
-        timerId = setInterval(fetchLatestBin, intervalMs);
-      }
-    }
-
-    animToggleBtn.addEventListener("click", () => {
-      document.body.classList.toggle("no-anim");
-      const isOff = document.body.classList.contains("no-anim");
-      animToggleBtn.textContent = isOff ? "Animasi: OFF" : "Animasi: ON";
-    });
-
-    refreshBtn.addEventListener("click", fetchLatestBin);
-    pollSelect.addEventListener("change", setupPolling);
-
-    fetchLatestBin();
-    setupPolling();
-  </script>
-</body>
-</html>
