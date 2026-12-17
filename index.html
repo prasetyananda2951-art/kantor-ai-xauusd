@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kantor AI Agent Trading XAUUSD</title>
+  <title>Kantor AI Agent Trading XAUUSD - M5 Scalping</title>
   <style>
     :root {
       --bg-dark: #141824;
@@ -51,13 +51,13 @@
     }
 
     .title-group h1 {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       color: var(--accent-gold);
       letter-spacing: 0.5px;
     }
 
     .title-group p {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--text-muted);
       margin-top: 4px;
     }
@@ -115,19 +115,119 @@
       border-color: var(--accent-gold);
     }
 
-    button:hover {
-      filter: brightness(1.08);
+    /* Panel Sinyal Eksekusi M5 */
+    .signal-panel {
+      background: var(--panel-bg);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
     }
 
-    /* Simulasi Kantor Isometrik / Pixel Office */
+    .signal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .signal-title {
+      font-size: 0.95rem;
+      color: var(--accent-blue);
+      font-weight: bold;
+    }
+
+    .action-badge {
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 2px solid var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    .action-badge.buy {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+    }
+
+    .action-badge.sell {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+    }
+
+    .action-badge.wait {
+      background: rgba(245, 185, 66, 0.16);
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .level-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .level-box span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .level-box strong {
+      font-size: 1.05rem;
+      color: var(--text-main);
+    }
+
+    .level-box.sl strong { color: var(--accent-red); }
+    .level-box.tp strong { color: var(--accent-green); }
+    .level-box.entry strong { color: var(--accent-blue); }
+    .level-box.rr strong { color: var(--accent-gold); }
+
+    .reason-box {
+      background: #0d1320;
+      border-left: 4px solid var(--accent-gold);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .reason-box h3 {
+      font-size: 0.82rem;
+      color: var(--accent-gold);
+      margin-bottom: 6px;
+    }
+
+    .reason-box p {
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+
+    /* Kantor Agen */
     .office-stage {
       background: linear-gradient(180deg, #1b2336 0%, #151b29 100%);
       border: 2px solid var(--border);
       border-radius: 14px;
-      padding: 20px;
+      padding: 18px 20px;
       margin-bottom: 16px;
-      position: relative;
-      overflow: hidden;
     }
 
     .office-banner {
@@ -136,38 +236,16 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       padding-bottom: 10px;
       border-bottom: 1px dashed var(--border);
       font-size: 0.82rem;
     }
 
-    .final-badge {
-      padding: 5px 12px;
-      border-radius: 8px;
-      font-weight: bold;
-      font-size: 0.82rem;
-      background: rgba(56, 189, 248, 0.15);
-      border: 1px solid var(--accent-blue);
-      color: var(--accent-blue);
-    }
-
-    .final-badge.active-trade {
-      background: rgba(34, 197, 94, 0.16);
-      border-color: var(--accent-green);
-      color: var(--accent-green);
-    }
-
-    .final-badge.no-trade {
-      background: rgba(245, 185, 66, 0.16);
-      border-color: var(--accent-gold);
-      color: var(--accent-gold);
-    }
-
     .agents-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
+      gap: 14px;
     }
 
     .agent-desk {
@@ -175,13 +253,6 @@
       border: 2px solid var(--border);
       border-radius: 12px;
       padding: 14px;
-      transform: perspective(700px) rotateX(4deg);
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-
-    .agent-desk:hover {
-      transform: perspective(700px) rotateX(0deg) translateY(-2px);
-      border-color: var(--accent-blue);
     }
 
     .speech-bubble {
@@ -192,7 +263,7 @@
       font-size: 0.82rem;
       line-height: 1.45;
       margin-bottom: 12px;
-      min-height: 58px;
+      min-height: 54px;
       position: relative;
     }
 
@@ -213,17 +284,16 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-top: 8px;
     }
 
     .pixel-avatar {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 8px;
       display: grid;
       place-items: center;
       font-weight: bold;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       border: 2px solid rgba(255, 255, 255, 0.25);
       flex-shrink: 0;
     }
@@ -232,17 +302,10 @@
     .av-risk { background: #f59e0b; color: #451a03; }
     .av-head { background: #22c55e; color: #052e16; }
 
-    .agent-meta h3 {
-      font-size: 0.92rem;
-      color: var(--text-main);
-    }
+    .agent-meta h3 { font-size: 0.9rem; color: var(--text-main); }
+    .agent-meta span { font-size: 0.74rem; color: var(--text-muted); }
 
-    .agent-meta span {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-    }
-
-    /* Panel Laporan Detail */
+    /* Laporan Mentah Lengkap */
     .report-panel {
       background: var(--panel-bg);
       border: 2px solid var(--border);
@@ -259,15 +322,8 @@
       margin-bottom: 10px;
     }
 
-    .report-header h2 {
-      font-size: 0.98rem;
-      color: var(--accent-blue);
-    }
-
-    .meta-time {
-      font-size: 0.76rem;
-      color: var(--text-muted);
-    }
+    .report-header h2 { font-size: 0.95rem; color: var(--accent-blue); }
+    .meta-time { font-size: 0.76rem; color: var(--text-muted); }
 
     pre {
       background: #0d1320;
@@ -296,7 +352,7 @@
     <header>
       <div class="title-group">
         <h1>KANTOR AI AGENT TRADING XAUUSD</h1>
-        <p>Bin ID: <code>6b232fd61b791d55a1f95548</code> • Multi-Timeframe H1 + M15/M5</p>
+        <p>Fokus Scalping: <strong>Timeframe M5</strong> • Bin ID: <code>6b232fd61b791d55a1f95548</code></p>
       </div>
 
       <div class="controls">
@@ -316,48 +372,79 @@
       </div>
     </header>
 
+    <section class="signal-panel">
+      <div class="signal-top">
+        <div class="signal-title">KEPUTUSAN EKSEKUSI SCALPING (M5)</div>
+        <div id="actionBadge" class="action-badge">MEMUAT SINYAL...</div>
+      </div>
+
+      <div class="levels-grid">
+        <div class="level-box entry">
+          <span>HARGA ENTRY (M5)</span>
+          <strong id="entryPrice">-</strong>
+        </div>
+        <div class="level-box sl">
+          <span>STOP LOSS (SL)</span>
+          <strong id="slPrice">-</strong>
+        </div>
+        <div class="level-box tp">
+          <span>TAKE PROFIT (TP)</span>
+          <strong id="tpPrice">-</strong>
+        </div>
+        <div class="level-box rr">
+          <span>RISK : REWARD</span>
+          <strong id="rrRatio">-</strong>
+        </div>
+      </div>
+
+      <div class="reason-box">
+        <h3>Alasan Pemilihan Keputusan (Analisa M5):</h3>
+        <p id="reasonText">Menunggu alasan teknikal dari Head of Desk...</p>
+      </div>
+    </section>
+
     <section class="office-stage">
       <div class="office-banner">
         <div>Status Pipeline: <strong id="pipelineStatus">MENUNGGU DATA</strong></div>
-        <div id="decisionBadge" class="final-badge">MEMUAT KEPUTUSAN...</div>
+        <div>Timeframe Utama: <strong>M5 (5 Menit)</strong></div>
       </div>
 
       <div class="agents-grid">
         <div class="agent-desk">
           <div id="scalperBubble" class="speech-bubble">
-            Menunggu analisis struktur H1 &amp; M15/M5...
+            Memindai momentum &amp; price action M5...
           </div>
           <div class="avatar-row">
             <div class="pixel-avatar av-scalper">TS</div>
             <div class="agent-meta">
               <h3>Technical Scalper</h3>
-              <span>Gemini • Struktur &amp; Momentum</span>
+              <span>Gemini • Fokus Candle M5</span>
             </div>
           </div>
         </div>
 
         <div class="agent-desk">
           <div id="riskBubble" class="speech-bubble">
-            Menunggu audit R:R minimal 1:1.5 &amp; filter sideways...
+            Memeriksa jarak SL/TP &amp; rasio R:R minimal 1:1.5...
           </div>
           <div class="avatar-row">
             <div class="pixel-avatar av-risk">RM</div>
             <div class="agent-meta">
               <h3>Risk Manager</h3>
-              <span>Gemini • Validasi Risiko</span>
+              <span>Gemini • Audit Risiko M5</span>
             </div>
           </div>
         </div>
 
         <div class="agent-desk">
           <div id="headBubble" class="speech-bubble">
-            Menunggu keputusan final meja scalping XAUUSD...
+            Menyusun keputusan BUY / SELL / NO TRADE...
           </div>
           <div class="avatar-row">
             <div class="pixel-avatar av-head">HD</div>
             <div class="agent-meta">
               <h3>Head of Desk</h3>
-              <span>Gemini • Keputusan Akhir</span>
+              <span>Gemini • Keputusan Final</span>
             </div>
           </div>
         </div>
@@ -366,7 +453,7 @@
 
     <section class="report-panel">
       <div class="report-header">
-        <h2>Laporan Lengkap Head of Desk</h2>
+        <h2>Log Lengkap Head of Desk</h2>
         <div id="updatedAtText" class="meta-time">Terakhir diperbarui: -</div>
       </div>
       <pre id="rawReportBox">Mengambil data terbaru dari JSONBin...</pre>
@@ -382,8 +469,15 @@
     const connText = document.getElementById("connText");
     const pollSelect = document.getElementById("pollInterval");
     const refreshBtn = document.getElementById("refreshBtn");
+
+    const actionBadge = document.getElementById("actionBadge");
+    const entryPrice = document.getElementById("entryPrice");
+    const slPrice = document.getElementById("slPrice");
+    const tpPrice = document.getElementById("tpPrice");
+    const rrRatio = document.getElementById("rrRatio");
+    const reasonText = document.getElementById("reasonText");
+
     const pipelineStatus = document.getElementById("pipelineStatus");
-    const decisionBadge = document.getElementById("decisionBadge");
     const scalperBubble = document.getElementById("scalperBubble");
     const riskBubble = document.getElementById("riskBubble");
     const headBubble = document.getElementById("headBubble");
@@ -393,38 +487,74 @@
 
     let timerId = null;
 
-    function detectDecision(rawText) {
-      const upper = (rawText || "").toUpperCase();
-      if (upper.includes("NO TRADE") || upper.includes("NO-TRADE") || upper.includes("WAIT")) {
-        return { label: "NO TRADE / WAIT", cls: "final-badge no-trade" };
+    function extractField(text, labelRegex) {
+      const match = (text || "").match(labelRegex);
+      return match && match[1] ? match[1].trim() : null;
+    }
+
+    function parseSignalDetails(data, rawText) {
+      const text = rawText || "";
+
+      // Ambil dari field JSON langsung jika tersedia, atau ekstrak dari teks raw_report
+      let decision = data.decision || extractField(text, /(?:KEPUTUSAN|ACTION|SINYAL)\s*:\s*([^\n]+)/i);
+      const entry = data.entry || extractField(text, /(?:ENTRY|HARGA ENTRY)\s*:\s*([^\n]+)/i) || "-";
+      const sl = data.sl || extractField(text, /(?:SL|STOP LOSS)\s*:\s*([^\n]+)/i) || "-";
+      const tp = data.tp || extractField(text, /(?:TP|TAKE PROFIT)\s*:\s*([^\n]+)/i) || "-";
+      const rr = data.rr || extractField(text, /(?:RR|R:R|RISK REWARD)\s*:\s*([^\n]+)/i) || "-";
+      const reason = data.reason || extractField(text, /(?:ALASAN|REASON|ANALISA)\s*:\s*([\s\S]+)/i);
+
+      const upperCheck = `${decision || ""} ${text}`.toUpperCase();
+      let badgeLabel = "NO TRADE / WAIT";
+      let badgeClass = "action-badge wait";
+
+      if (decision) {
+        const upDec = decision.toUpperCase();
+        if (upDec.includes("BUY")) {
+          badgeLabel = "BUY XAUUSD (M5)";
+          badgeClass = "action-badge buy";
+        } else if (upDec.includes("SELL")) {
+          badgeLabel = "SELL XAUUSD (M5)";
+          badgeClass = "action-badge sell";
+        } else {
+          badgeLabel = upDec;
+          badgeClass = "action-badge wait";
+        }
+      } else if (upperCheck.includes("NO TRADE") || upperCheck.includes("WAIT")) {
+        badgeLabel = "NO TRADE / WAIT";
+        badgeClass = "action-badge wait";
+      } else if (upperCheck.includes("BUY")) {
+        badgeLabel = "BUY XAUUSD (M5)";
+        badgeClass = "action-badge buy";
+      } else if (upperCheck.includes("SELL")) {
+        badgeLabel = "SELL XAUUSD (M5)";
+        badgeClass = "action-badge sell";
       }
-      if (upper.includes("BUY") || upper.includes("SELL")) {
-        return { label: "SETUP TERDETEKSI", cls: "final-badge active-trade" };
-      }
-      return { label: "STATUS TERPERBARUI", cls: "final-badge" };
+
+      actionBadge.textContent = badgeLabel;
+      actionBadge.className = badgeClass;
+      entryPrice.textContent = entry;
+      slPrice.textContent = sl;
+      tpPrice.textContent = tp;
+      rrRatio.textContent = rr;
+      reasonText.textContent = reason
+        ? reason.trim()
+        : (text || "Belum ada alasan terperinci pada laporan terakhir.");
     }
 
     function renderRecord(record) {
       const data = record && typeof record === "object" ? record : {};
-      const statusVal = data.status || "AKTIF";
-      const scalperVal = data.scalper_status || "Analisis struktur H1 & M15 selesai";
-      const riskVal = data.risk_status || "Audit risiko & R:R selesai";
-      const headVal = data.head_status || "Keputusan final dikemas kini";
-      const reportVal = data.raw_report || JSON.stringify(data, null, 2);
-      const updatedVal = data.updated_at || new Date().toLocaleString("id-ID");
+      const reportVal = typeof data.raw_report === "string"
+        ? data.raw_report
+        : JSON.stringify(data.raw_report || data, null, 2);
 
-      pipelineStatus.textContent = statusVal;
-      scalperBubble.textContent = scalperVal;
-      riskBubble.textContent = riskVal;
-      headBubble.textContent = headVal;
-      rawReportBox.textContent = typeof reportVal === "string"
-        ? reportVal
-        : JSON.stringify(reportVal, null, 2);
-      updatedAtText.textContent = `Terakhir diperbarui: ${updatedVal}`;
+      pipelineStatus.textContent = data.status || "AKTIF";
+      scalperBubble.textContent = data.scalper_status || "Analisis struktur & momentum M5 selesai";
+      riskBubble.textContent = data.risk_status || "Audit SL/TP & R:R minimal 1:1.5 selesai";
+      headBubble.textContent = data.head_status || "Keputusan scalping M5 dikemas kini";
+      rawReportBox.textContent = reportVal;
+      updatedAtText.textContent = `Terakhir diperbarui: ${data.updated_at || new Date().toLocaleString("id-ID")}`;
 
-      const badge = detectDecision(`${headVal}\n${reportVal}`);
-      decisionBadge.textContent = badge.label;
-      decisionBadge.className = badge.cls;
+      parseSignalDetails(data, reportVal);
     }
 
     async function fetchLatestBin() {
@@ -451,7 +581,7 @@
       } catch (err) {
         statusDot.className = "dot err";
         connText.textContent = "Gagal terhubung";
-        errorNote.textContent = `Catatan koneksi: ${err.message}. Pastikan bin ${BIN_ID} bersifat Public atau dapat diakses tanpa header rahasia.`;
+        errorNote.textContent = `Catatan koneksi: ${err.message}`;
       }
     }
 
