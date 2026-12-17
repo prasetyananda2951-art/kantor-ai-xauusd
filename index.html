@@ -1,3 +1,461 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kantor AI Agent Trading XAUUSD - M5 Scalping</title>
+  <style>
+    :root {
+      --bg-dark: #141824;
+      --panel-bg: #1e2536;
+      --card-bg: #263047;
+      --accent-gold: #f5b942;
+      --accent-green: #22c55e;
+      --accent-blue: #38bdf8;
+      --accent-red: #ef4444;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Courier New", Courier, monospace;
+      background: radial-gradient(circle at top, #1d263b 0%, var(--bg-dark) 70%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .title-group h1 {
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
+      color: var(--text-main);
+    }
+
+    .title-group p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      display: inline-block;
+    }
+
+    .dot.ok {
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+      animation: pulseDot 1.8s infinite;
+    }
+
+    .dot.syncing {
+      background: var(--accent-gold);
+      animation: spinPulse 0.7s linear infinite;
+    }
+
+    .dot.err {
+      background: var(--accent-red);
+    }
+
+    select,
+    button {
+      font-family: inherit;
+      font-size: 0.82rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text-main);
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--accent-gold);
+      color: #111827;
+      border-color: var(--accent-gold);
+      font-weight: bold;
+    }
+
+    .signal-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .signal-title {
+      font-size: 0.9rem;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+    }
+
+    .action-badge {
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 0.85rem;
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold);
+      background: rgba(245, 185, 66, 0.12);
+    }
+
+    .action-badge.buy {
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+      background: rgba(34, 197, 94, 0.14);
+    }
+
+    .action-badge.sell {
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .metric-value {
+      font-size: 1rem;
+      font-weight: bold;
+    }
+
+    .reason-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .reason-title {
+      font-size: 0.82rem;
+      font-weight: bold;
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+    }
+
+    .reason-text {
+      font-size: 0.88rem;
+      white-space: pre-line;
+    }
+
+    .pipeline-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+    }
+
+    .agents-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .agent-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .agent-bubble {
+      font-size: 0.82rem;
+      color: var(--text-main);
+    }
+
+    .agent-footer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.78rem;
+      background: var(--accent-blue);
+      color: #0f172a;
+      flex-shrink: 0;
+    }
+
+    .avatar.rm {
+      background: var(--accent-gold);
+    }
+
+    .avatar.hd {
+      background: var(--accent-green);
+    }
+
+    .agent-role {
+      font-size: 0.82rem;
+      font-weight: bold;
+    }
+
+    .agent-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .meta-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    .error-note {
+      color: var(--accent-red);
+      font-size: 0.8rem;
+      margin-top: 8px;
+    }
+
+    details {
+      margin-top: 10px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    pre.raw-box {
+      margin-top: 8px;
+      padding: 10px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.74rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .flash-update {
+      animation: flashBorder 0.8s ease;
+    }
+
+    @keyframes flashBorder {
+      0% { box-shadow: 0 0 0 0 rgba(245, 185, 66, 0.7); }
+      100% { box-shadow: 0 0 0 12px rgba(245, 185, 66, 0); }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    @keyframes spinPulse {
+      0% { transform: scale(0.9); opacity: 0.7; }
+      50% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(0.9); opacity: 0.7; }
+    }
+
+    .no-anim *,
+    .no-anim *::before,
+    .no-anim *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="panel">
+      <div class="header-top">
+        <div class="title-group">
+          <h1>KANTOR AI AGENT TRADING XAUUSD</h1>
+          <p>Fokus Scalping: <strong>Timeframe M5</strong> &bull; Bin ID: <code>6b232fd61b791d55a1f95548</code></p>
+        </div>
+        <div class="controls">
+          <div class="pill">
+            <span id="statusDot" class="dot"></span>
+            <span id="connText">Menghubungkan...</span>
+          </div>
+          <select id="pollInterval" title="Interval auto-polling">
+            <option value="10000">Auto: 10 detik</option>
+            <option value="30000">Auto: 30 detik</option>
+            <option value="60000" selected>Auto: 60 detik</option>
+            <option value="0">Manual saja</option>
+          </select>
+          <button id="animToggleBtn" type="button" title="Aktifkan/Matikan animasi">Animasi: ON</button>
+          <button id="refreshBtn" class="primary" type="button">Sync Sekarang</button>
+        </div>
+      </div>
+      <div id="errorNote" class="error-note"></div>
+    </div>
+
+    <div id="signalPanel" class="panel">
+      <div class="signal-top">
+        <div class="signal-title">KEPUTUSAN EKSEKUSI SCALPING (M5)</div>
+        <div id="actionBadge" class="action-badge">MEMUAT SINYAL...</div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Harga Entry (M5)</div>
+          <div id="entryPrice" class="metric-value">-</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Stop Loss (SL)</div>
+          <div id="slPrice" class="metric-value">-</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Take Profit (TP)</div>
+          <div id="tpPrice" class="metric-value">-</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Risk : Reward</div>
+          <div id="rrRatio" class="metric-value">-</div>
+        </div>
+      </div>
+
+      <div class="reason-box">
+        <div class="reason-title">Alasan Pemilihan Keputusan (Analisa M5):</div>
+        <div id="reasonText" class="reason-text">Memuat alasan keputusan...</div>
+      </div>
+
+      <div class="meta-footer">
+        <span id="updatedAtText">Terakhir diperbarui: -</span>
+      </div>
+
+      <details>
+        <summary>Lihat data mentah (raw_report)</summary>
+        <pre id="rawReportBox" class="raw-box">-</pre>
+      </details>
+    </div>
+
+    <div class="panel">
+      <div class="pipeline-header">
+        <span>Status Pipeline: <strong id="pipelineStatus">MENUNGGU</strong></span>
+        <span>&bull; M5 SCALPING MONITOR</span>
+      </div>
+
+      <div class="agents-grid">
+        <div class="agent-card">
+          <div id="scalperBubble" class="agent-bubble">Analisis struktur &amp; momentum M5 selesai</div>
+          <div class="agent-footer">
+            <span class="avatar">TS</span>
+            <div>
+              <div class="agent-role">Technical Scalper</div>
+              <div class="agent-sub">Gemini &bull; Fokus Candle M5</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="agent-card">
+          <div id="riskBubble" class="agent-bubble">Audit SL/TP &amp; R:R minimal 1:1.5 selesai</div>
+          <div class="agent-footer">
+            <span class="avatar rm">RM</span>
+            <div>
+              <div class="agent-role">Risk Manager</div>
+              <div class="agent-sub">Gemini &bull; Audit Risiko M5</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="agent-card">
+          <div id="headBubble" class="agent-bubble">Sinyal M5 dikemas kini</div>
+          <div class="agent-footer">
+            <span class="avatar hd">HD</span>
+            <div>
+              <div class="agent-role">Head of Desk</div>
+              <div class="agent-sub">Konsensus Multi-AI</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const BIN_ID = "6b232fd61b791d55a1f95548";
     const LATEST_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}/latest`;
@@ -249,3 +707,5 @@
     fetchLatestBin();
     setupPolling();
   </script>
+</body>
+</html>
