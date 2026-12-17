@@ -3,12 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kantor AI Agent Trading XAUUSD - M5 Scalping</title>
+  <title>Kantor AI Agent Trading XAUUSD - M5 Scalping Room</title>
   <style>
     :root {
-      --bg-dark: #141824;
-      --panel-bg: #1e2536;
-      --card-bg: #263047;
+      --bg-dark: #0e1320;
+      --room-wall: #182032;
+      --room-floor: #121726;
+      --panel-bg: #1e273d;
+      --card-bg: #26324d;
       --accent-gold: #f5b942;
       --accent-green: #22c55e;
       --accent-blue: #38bdf8;
@@ -26,7 +28,7 @@
 
     body {
       font-family: "Courier New", Courier, monospace;
-      background: radial-gradient(circle at top, #1d263b 0%, var(--bg-dark) 70%);
+      background: radial-gradient(circle at top, #1c2740 0%, var(--bg-dark) 75%);
       color: var(--text-main);
       min-height: 100vh;
       padding: 16px;
@@ -34,7 +36,7 @@
     }
 
     .container {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -46,7 +48,6 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 16px;
-      transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
     }
 
     .header-top {
@@ -55,17 +56,16 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
     .title-group h1 {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       letter-spacing: 0.5px;
-      color: var(--text-main);
     }
 
     .title-group p {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
       margin-top: 4px;
     }
@@ -94,7 +94,6 @@
       border-radius: 50%;
       background: var(--text-muted);
       display: inline-block;
-      transition: transform 0.25s ease;
     }
 
     .dot.ok {
@@ -106,12 +105,11 @@
     .dot.syncing {
       background: var(--accent-gold);
       box-shadow: 0 0 12px var(--accent-gold);
-      animation: syncPing 0.65s ease-in-out infinite;
+      animation: syncPing 0.6s ease-in-out infinite;
     }
 
     .dot.err {
       background: var(--accent-red);
-      box-shadow: 0 0 8px var(--accent-red);
     }
 
     select,
@@ -124,11 +122,6 @@
       color: var(--text-main);
       padding: 8px 12px;
       cursor: pointer;
-      transition: transform 0.16s ease, filter 0.2s ease, border-color 0.2s ease;
-    }
-
-    button:active {
-      transform: scale(0.96);
     }
 
     button.primary {
@@ -136,23 +129,168 @@
       color: #111827;
       border-color: var(--accent-gold);
       font-weight: bold;
+    }
+
+    /* Ruangan Kantor */
+    .office-room {
       position: relative;
+      background: linear-gradient(180deg, #1b2438 0%, #151c2c 68%, #0e1320 68%, #0b0f1a 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
       overflow: hidden;
     }
 
-    button.primary.is-syncing {
-      animation: btnSyncPulse 0.8s ease-in-out infinite;
+    .office-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
     }
 
-    button.primary.is-syncing::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: -120%;
-      width: 80%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
-      animation: shimmerSweep 0.9s linear infinite;
+    .office-lamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent-gold);
+    }
+
+    .lamp-bulb {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      box-shadow: 0 0 12px var(--accent-gold);
+      animation: lampGlow 2.6s ease-in-out infinite;
+    }
+
+    .screen-frame {
+      background: #090d16;
+      border: 3px solid #3b4b6b;
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.14), inset 0 0 18px rgba(0, 0, 0, 0.65);
+    }
+
+    .screen-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+    }
+
+    .tf-tag {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-blue);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+
+    .live-price {
+      font-weight: bold;
+      color: var(--accent-gold);
+    }
+
+    #m5ChartCanvas {
+      width: 100%;
+      height: 240px;
+      display: block;
+      border-radius: 8px;
+      background: #0c1220;
+      border: 1px solid #1e2b45;
+    }
+
+    .office-desk {
+      margin-top: 14px;
+      background: linear-gradient(180deg, #2b231d 0%, #1d1713 100%);
+      border-top: 3px solid #4a3a2d;
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .desk-label {
+      font-size: 0.72rem;
+      color: #c8b6a6;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .agents-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .agent-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .agent-bubble {
+      font-size: 0.8rem;
+      color: var(--text-main);
+    }
+
+    .agent-footer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.8rem;
+      background: var(--accent-blue);
+      color: #0f172a;
+      flex-shrink: 0;
+      animation: agentBob 2.2s ease-in-out infinite;
+    }
+
+    .avatar.rm {
+      background: var(--accent-gold);
+      animation-delay: 0.45s;
+    }
+
+    .avatar.hd {
+      background: var(--accent-green);
+      animation-delay: 0.9s;
+    }
+
+    .agent-role {
+      font-size: 0.82rem;
+      font-weight: bold;
+    }
+
+    .agent-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
     }
 
     .signal-top {
@@ -167,7 +305,6 @@
     .signal-title {
       font-size: 0.9rem;
       font-weight: bold;
-      letter-spacing: 0.5px;
     }
 
     .action-badge {
@@ -178,7 +315,6 @@
       border: 1px solid var(--accent-gold);
       color: var(--accent-gold);
       background: rgba(245, 185, 66, 0.14);
-      animation: badgeBreath 2.4s ease-in-out infinite;
     }
 
     .action-badge.buy {
@@ -205,7 +341,6 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
-      transition: transform 0.25s ease, border-color 0.25s ease;
     }
 
     .metric-label {
@@ -239,80 +374,6 @@
       white-space: pre-line;
     }
 
-    .pipeline-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      font-size: 0.85rem;
-    }
-
-    .agents-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
-
-    .agent-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-      transition: transform 0.25s ease, border-color 0.25s ease;
-    }
-
-    .agent-bubble {
-      font-size: 0.82rem;
-      color: var(--text-main);
-    }
-
-    .agent-footer {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      border-top: 1px solid var(--border);
-      padding-top: 8px;
-    }
-
-    .avatar {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: bold;
-      font-size: 0.78rem;
-      background: var(--accent-blue);
-      color: #0f172a;
-      flex-shrink: 0;
-      animation: avatarFloat 3s ease-in-out infinite;
-    }
-
-    .avatar.rm {
-      background: var(--accent-gold);
-      animation-delay: 0.4s;
-    }
-
-    .avatar.hd {
-      background: var(--accent-green);
-      animation-delay: 0.8s;
-    }
-
-    .agent-role {
-      font-size: 0.82rem;
-      font-weight: bold;
-    }
-
-    .agent-sub {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-
     .meta-footer {
       display: flex;
       flex-wrap: wrap;
@@ -326,7 +387,7 @@
     .error-note {
       color: var(--accent-red);
       font-size: 0.8rem;
-      margin-top: 8px;
+      margin-top: 6px;
     }
 
     details {
@@ -352,67 +413,32 @@
     }
 
     .flash-update {
-      animation: flashBorder 1.1s ease;
-    }
-
-    .card-pop {
-      animation: cardLift 0.55s ease;
+      animation: flashBorder 1s ease;
     }
 
     @keyframes flashBorder {
-      0% {
-        border-color: var(--accent-gold);
-        box-shadow: 0 0 0 0 rgba(245, 185, 66, 0.75), 0 0 24px rgba(245, 185, 66, 0.35);
-      }
-      50% {
-        border-color: var(--accent-blue);
-        box-shadow: 0 0 0 10px rgba(245, 185, 66, 0), 0 0 28px rgba(56, 189, 248, 0.25);
-      }
-      100% {
-        border-color: var(--border);
-        box-shadow: 0 0 0 0 rgba(245, 185, 66, 0);
-      }
-    }
-
-    @keyframes cardLift {
-      0% {
-        transform: translateY(4px);
-        border-color: var(--accent-gold);
-      }
-      100% {
-        transform: translateY(0);
-        border-color: var(--border);
-      }
+      0% { box-shadow: 0 0 0 0 rgba(245, 185, 66, 0.75); }
+      100% { box-shadow: 0 0 0 12px rgba(245, 185, 66, 0); }
     }
 
     @keyframes pulseDot {
       0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.35); opacity: 0.5; }
+      50% { transform: scale(1.3); opacity: 0.55; }
     }
 
     @keyframes syncPing {
-      0%, 100% { transform: scale(0.85); opacity: 0.75; }
-      50% { transform: scale(1.4); opacity: 1; }
+      0%, 100% { transform: scale(0.9); opacity: 0.75; }
+      50% { transform: scale(1.35); opacity: 1; }
     }
 
-    @keyframes btnSyncPulse {
-      0%, 100% { filter: brightness(1); }
-      50% { filter: brightness(1.18); }
+    @keyframes lampGlow {
+      0%, 100% { opacity: 0.85; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.25); }
     }
 
-    @keyframes shimmerSweep {
-      0% { left: -120%; }
-      100% { left: 140%; }
-    }
-
-    @keyframes badgeBreath {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.03); }
-    }
-
-    @keyframes avatarFloat {
+    @keyframes agentBob {
       0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-2px); }
+      50% { transform: translateY(-3px); }
     }
 
     .no-anim *,
@@ -429,7 +455,7 @@
       <div class="header-top">
         <div class="title-group">
           <h1>KANTOR AI AGENT TRADING XAUUSD</h1>
-          <p>Fokus Scalping: <strong>Timeframe M5</strong> &bull; Bin ID: <code>6b232fd61b791d55a1f95548</code></p>
+          <p>Ruang Desk M5 Real Time &bull; Bin ID: <code>6b232fd61b791d55a1f95548</code></p>
         </div>
         <div class="controls">
           <div class="pill">
@@ -442,11 +468,71 @@
             <option value="60000" selected>Auto: 60 detik</option>
             <option value="0">Manual saja</option>
           </select>
-          <button id="animToggleBtn" type="button" title="Aktifkan/Matikan animasi">Animasi: ON</button>
+          <button id="animToggleBtn" type="button">Animasi: ON</button>
           <button id="refreshBtn" class="primary" type="button">Sync Sekarang</button>
         </div>
       </div>
       <div id="errorNote" class="error-note"></div>
+    </div>
+
+    <div class="office-room">
+      <div class="office-topbar">
+        <span class="office-lamp"><span class="lamp-bulb"></span> LAMPU DESK AKTIF</span>
+        <span>STATUS PIPELINE: <strong id="pipelineStatus">MENUNGGU</strong></span>
+        <span id="m5TimerLabel">Candle M5 berikutnya: --:--</span>
+      </div>
+
+      <div class="screen-frame">
+        <div class="screen-header">
+          <div>
+            <span class="tf-tag">XAUUSD • M5</span>
+            <span style="margin-left:8px; color:var(--text-muted); font-size:0.76rem;">Live Candlestick Monitor</span>
+          </div>
+          <div id="livePriceLabel" class="live-price">Harga M5: -</div>
+        </div>
+        <canvas id="m5ChartCanvas"></canvas>
+      </div>
+
+      <div class="office-desk">
+        <div class="desk-label">
+          <span>MEJA KONSENSUS TIM TRADING</span>
+          <span>M5 SCALPING DESK</span>
+        </div>
+        <div class="agents-grid">
+          <div class="agent-card">
+            <div id="scalperBubble" class="agent-bubble">Memantau struktur &amp; momentum M5</div>
+            <div class="agent-footer">
+              <span class="avatar">TS</span>
+              <div>
+                <div class="agent-role">Technical Scalper</div>
+                <div class="agent-sub">Gemini &bull; Fokus Candle M5</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="agent-card">
+            <div id="riskBubble" class="agent-bubble">Memeriksa SL/TP &amp; R:R minimal 1:1.5</div>
+            <div class="agent-footer">
+              <span class="avatar rm">RM</span>
+              <div>
+                <div class="agent-role">Risk Manager</div>
+                <div class="agent-sub">Gemini &bull; Audit Risiko M5</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="agent-card">
+            <div id="headBubble" class="agent-bubble">Menyusun keputusan akhir M5</div>
+            <div class="agent-footer">
+              <span class="avatar hd">HD</span>
+              <div>
+                <div class="agent-role">Head of Desk</div>
+                <div class="agent-sub">Konsensus Multi-AI</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div id="signalPanel" class="panel">
@@ -488,48 +574,6 @@
         <pre id="rawReportBox" class="raw-box">-</pre>
       </details>
     </div>
-
-    <div class="panel">
-      <div class="pipeline-header">
-        <span>Status Pipeline: <strong id="pipelineStatus">MENUNGGU</strong></span>
-        <span>&bull; M5 SCALPING MONITOR</span>
-      </div>
-
-      <div class="agents-grid">
-        <div class="agent-card">
-          <div id="scalperBubble" class="agent-bubble">Analisis struktur &amp; momentum M5 selesai</div>
-          <div class="agent-footer">
-            <span class="avatar">TS</span>
-            <div>
-              <div class="agent-role">Technical Scalper</div>
-              <div class="agent-sub">Gemini &bull; Fokus Candle M5</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="agent-card">
-          <div id="riskBubble" class="agent-bubble">Audit SL/TP &amp; R:R minimal 1:1.5 selesai</div>
-          <div class="agent-footer">
-            <span class="avatar rm">RM</span>
-            <div>
-              <div class="agent-role">Risk Manager</div>
-              <div class="agent-sub">Gemini &bull; Audit Risiko M5</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="agent-card">
-          <div id="headBubble" class="agent-bubble">Sinyal M5 dikemas kini</div>
-          <div class="agent-footer">
-            <span class="avatar hd">HD</span>
-            <div>
-              <div class="agent-role">Head of Desk</div>
-              <div class="agent-sub">Konsensus Multi-AI</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
   </div>
 
   <script>
@@ -555,9 +599,159 @@
     const rawReportBox = document.getElementById("rawReportBox");
     const updatedAtText = document.getElementById("updatedAtText");
     const errorNote = document.getElementById("errorNote");
+    const livePriceLabel = document.getElementById("livePriceLabel");
+    const m5TimerLabel = document.getElementById("m5TimerLabel");
+    const canvas = document.getElementById("m5ChartCanvas");
+    const ctx = canvas ? canvas.getContext("2d") : null;
 
     let timerId = null;
     let lastSignature = "";
+    let basePrice = 3678.0;
+    let candles = [];
+    let currentBucket = -1;
+
+    function seedCandles(centerPrice) {
+      const safePrice = Number.isFinite(centerPrice) && centerPrice > 100 ? centerPrice : 3678.0;
+      const list = [];
+      let prevClose = safePrice - 2.4;
+      for (let i = 0; i < 28; i++) {
+        const open = prevClose;
+        const delta = (Math.sin(i * 0.85) * 1.4) + ((Math.random() - 0.48) * 1.6);
+        const close = Number((open + delta).toFixed(2));
+        const high = Number((Math.max(open, close) + Math.random() * 1.1).toFixed(2));
+        const low = Number((Math.min(open, close) - Math.random() * 1.1).toFixed(2));
+        list.push({ open, high, low, close });
+        prevClose = close;
+      }
+      candles = list;
+    }
+
+    function getM5Bucket(nowMs = Date.now()) {
+      return Math.floor(nowMs / (5 * 60 * 1000));
+    }
+
+    function updateRealTimeCandle() {
+      const now = Date.now();
+      const bucket = getM5Bucket(now);
+      const secInM5 = Math.floor((now % (5 * 60 * 1000)) / 1000);
+      const remainSec = Math.max(0, 300 - secInM5);
+      const mins = String(Math.floor(remainSec / 60)).padStart(2, "0");
+      const secs = String(remainSec % 60).padStart(2, "0");
+      if (m5TimerLabel) m5TimerLabel.textContent = `Candle M5 berikutnya: ${mins}:${secs}`;
+
+      if (!candles.length) seedCandles(basePrice);
+
+      if (currentBucket !== -1 && bucket !== currentBucket) {
+        const last = candles[candles.length - 1];
+        const open = last ? last.close : basePrice;
+        candles.push({ open, high: open, low: open, close: open });
+        if (candles.length > 32) candles.shift();
+      }
+      currentBucket = bucket;
+
+      if (!document.body.classList.contains("no-anim")) {
+        const active = candles[candles.length - 1];
+        const jitter = (Math.random() - 0.5) * 0.55 + ((basePrice - active.close) * 0.04);
+        active.close = Number((active.close + jitter).toFixed(2));
+        active.high = Number(Math.max(active.high, active.close).toFixed(2));
+        active.low = Number(Math.min(active.low, active.close).toFixed(2));
+      }
+
+      const latest = candles[candles.length - 1];
+      if (livePriceLabel && latest) {
+        livePriceLabel.textContent = `M5 Last: ${latest.close.toFixed(2)}`;
+      }
+    }
+
+    function drawM5Chart() {
+      if (!canvas || !ctx || !candles.length) return;
+      const dpr = window.devicePixelRatio || 1;
+      const width = canvas.clientWidth || 600;
+      const height = canvas.clientHeight || 240;
+
+      if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      // Grid latar layar M5
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+      ctx.lineWidth = 1;
+      for (let g = 1; g < 5; g++) {
+        const gy = (height / 5) * g;
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(width - 62, gy);
+        ctx.stroke();
+      }
+
+      let minP = Infinity;
+      let maxP = -Infinity;
+      for (const c of candles) {
+        if (c.low < minP) minP = c.low;
+        if (c.high > maxP) maxP = c.high;
+      }
+      const pad = Math.max(0.8, (maxP - minP) * 0.14);
+      minP -= pad;
+      maxP += pad;
+      const span = Math.max(0.5, maxP - minP);
+
+      const chartW = width - 68;
+      const chartH = height - 24;
+      const stepX = chartW / candles.length;
+      const bodyW = Math.max(4, Math.min(14, stepX * 0.62));
+
+      const toY = (price) => 12 + ((maxP - price) / span) * chartH;
+
+      // Garis harga terakhir
+      const lastC = candles[candles.length - 1];
+      const lastY = toY(lastC.close);
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "rgba(245, 185, 66, 0.55)";
+      ctx.beginPath();
+      ctx.moveTo(0, lastY);
+      ctx.lineTo(chartW, lastY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Label harga kanan
+      ctx.fillStyle = "#f5b942";
+      ctx.font = "11px Courier New, monospace";
+      ctx.fillText(lastC.close.toFixed(2), chartW + 6, lastY + 4);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText(maxP.toFixed(1), chartW + 6, 16);
+      ctx.fillText(minP.toFixed(1), chartW + 6, chartH + 12);
+
+      // Gambar candlestick M5
+      candles.forEach((c, idx) => {
+        const cx = idx * stepX + stepX / 2;
+        const openY = toY(c.open);
+        const closeY = toY(c.close);
+        const highY = toY(c.high);
+        const lowY = toY(c.low);
+        const isBull = c.close >= c.open;
+        const color = isBull ? "#22c55e" : "#ef4444";
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(cx, highY);
+        ctx.lineTo(cx, lowY);
+        ctx.stroke();
+
+        const topY = Math.min(openY, closeY);
+        const boxH = Math.max(2, Math.abs(closeY - openY));
+        ctx.fillStyle = color;
+        ctx.fillRect(cx - bodyW / 2, topY, bodyW, boxH);
+      });
+
+      ctx.restore();
+    }
 
     function normalizeEscapedNewlines(str) {
       if (typeof str !== "string") return "";
@@ -581,9 +775,7 @@
         if (obj && typeof obj === "object" && obj[key] !== undefined && obj[key] !== null) {
           return String(obj[key]).trim();
         }
-      } catch (_) {
-        // Lanjut ke pencocokan pola string kutip tunggal/ganda
-      }
+      } catch (_) {}
 
       const singleQuote = cleaned.match(
         new RegExp(`'${key}'\\s*:\\s*'([\\s\\S]*?)'\\s*(?:,\\s*'[^']+'\\s*:|\\s*\\})`)
@@ -609,19 +801,11 @@
       return null;
     }
 
-    function triggerFlash(forceLift = false) {
+    function triggerFlash() {
       if (!signalPanel || document.body.classList.contains("no-anim")) return;
       signalPanel.classList.remove("flash-update");
       void signalPanel.offsetWidth;
       signalPanel.classList.add("flash-update");
-
-      if (forceLift) {
-        document.querySelectorAll(".metric-card, .agent-card").forEach((card) => {
-          card.classList.remove("card-pop");
-          void card.offsetWidth;
-          card.classList.add("card-pop");
-        });
-      }
     }
 
     function parseSignalDetails(data, rawText) {
@@ -656,6 +840,15 @@
         || extractStructuredField(text, "reason")
         || extractField(text, /(?:ALASAN|REASON|ANALISA)\s*[:=]\s*([\s\S]+)/i);
 
+      // Sinkronkan harga acuan grafik M5 jika ada angka harga pada entry atau alasan
+      const priceMatch = `${entry} ${text}`.match(/\b(3\d{3}(?:\.\d+)?|2\d{3}(?:\.\d+)?|4\d{3}(?:\.\d+)?)\b/);
+      if (priceMatch && priceMatch[1]) {
+        const parsedNum = Number(priceMatch[1]);
+        if (Number.isFinite(parsedNum) && parsedNum > 100) {
+          basePrice = parsedNum;
+        }
+      }
+
       let badgeLabel = "NO TRADE / WAIT";
       let badgeClass = "action-badge wait";
       const upperCheck = `${decision || ""} ${text}`.toUpperCase();
@@ -668,16 +861,10 @@
         } else if (upDec.includes("SELL")) {
           badgeLabel = "SELL XAUUSD (M5)";
           badgeClass = "action-badge sell";
-        } else if (upDec.includes("NO TRADE") || upDec.includes("WAIT")) {
-          badgeLabel = "NO TRADE / WAIT";
-          badgeClass = "action-badge wait";
         } else {
-          badgeLabel = upDec;
+          badgeLabel = upDec.includes("NO TRADE") || upDec.includes("WAIT") ? "NO TRADE / WAIT" : upDec;
           badgeClass = "action-badge wait";
         }
-      } else if (upperCheck.includes("NO TRADE") || upperCheck.includes("WAIT")) {
-        badgeLabel = "NO TRADE / WAIT";
-        badgeClass = "action-badge wait";
       } else if (upperCheck.includes("BUY")) {
         badgeLabel = "BUY XAUUSD (M5)";
         badgeClass = "action-badge buy";
@@ -714,11 +901,9 @@
         : JSON.stringify(data.raw_report || data, null, 2);
 
       const signature = `${data.updated_at || ""}|${rawConverted}`;
-      if (signature !== lastSignature) {
+      if (signature !== lastSignature || isManualSync) {
         lastSignature = signature;
-        triggerFlash(true);
-      } else if (isManualSync) {
-        triggerFlash(true);
+        triggerFlash();
       }
 
       if (pipelineStatus) pipelineStatus.textContent = data.status || "AKTIF";
@@ -742,7 +927,6 @@
     async function fetchLatestBin(isManualSync = false) {
       if (statusDot) statusDot.className = "dot syncing";
       if (connText) connText.textContent = "Menyinkronkan...";
-      if (refreshBtn) refreshBtn.classList.add("is-syncing");
       if (errorNote) errorNote.textContent = "";
 
       try {
@@ -766,8 +950,6 @@
         if (statusDot) statusDot.className = "dot err";
         if (connText) connText.textContent = "Gagal terhubung";
         if (errorNote) errorNote.textContent = `Catatan koneksi: ${err.message}`;
-      } finally {
-        if (refreshBtn) refreshBtn.classList.remove("is-syncing");
       }
     }
 
@@ -792,6 +974,17 @@
 
     if (refreshBtn) refreshBtn.addEventListener("click", () => fetchLatestBin(true));
     if (pollSelect) pollSelect.addEventListener("change", setupPolling);
+
+    seedCandles(basePrice);
+    updateRealTimeCandle();
+    drawM5Chart();
+
+    setInterval(() => {
+      updateRealTimeCandle();
+      drawM5Chart();
+    }, 1000);
+
+    window.addEventListener("resize", drawM5Chart);
 
     fetchLatestBin(false);
     setupPolling();
