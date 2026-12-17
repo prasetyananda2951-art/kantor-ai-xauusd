@@ -48,6 +48,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      animation: fadeSlideIn 0.45s ease-out;
     }
 
     .title-group h1 {
@@ -90,6 +91,12 @@
     .dot.ok {
       background: var(--accent-green);
       box-shadow: 0 0 8px var(--accent-green);
+      animation: pulseDot 1.8s infinite;
+    }
+
+    .dot.syncing {
+      background: var(--accent-gold);
+      animation: spinPulse 0.7s linear infinite;
     }
 
     .dot.err {
@@ -106,6 +113,16 @@
       background: var(--card-bg);
       color: var(--text-main);
       cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease, border-color 0.2s ease;
+    }
+
+    button:hover, select:hover {
+      filter: brightness(1.08);
+      border-color: var(--accent-blue);
+    }
+
+    button:active {
+      transform: scale(0.97);
     }
 
     button.primary {
@@ -122,6 +139,20 @@
       border-radius: 14px;
       padding: 18px 20px;
       margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+      animation: fadeSlideIn 0.55s ease-out;
+    }
+
+    .signal-panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+      animation: scanLine 4.5s linear infinite;
     }
 
     .signal-top {
@@ -142,7 +173,7 @@
     .action-badge {
       padding: 8px 18px;
       border-radius: 10px;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: bold;
       letter-spacing: 1px;
       background: rgba(56, 189, 248, 0.15);
@@ -154,18 +185,21 @@
       background: rgba(34, 197, 94, 0.18);
       border-color: var(--accent-green);
       color: var(--accent-green);
+      animation: glowGreen 2.2s ease-in-out infinite;
     }
 
     .action-badge.sell {
       background: rgba(239, 68, 68, 0.18);
       border-color: var(--accent-red);
       color: var(--accent-red);
+      animation: glowRed 2.2s ease-in-out infinite;
     }
 
     .action-badge.wait {
       background: rgba(245, 185, 66, 0.16);
       border-color: var(--accent-gold);
       color: var(--accent-gold);
+      animation: glowGold 2.6s ease-in-out infinite;
     }
 
     .levels-grid {
@@ -180,6 +214,12 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .level-box:hover {
+      transform: translateY(-2px);
+      border-color: #475569;
     }
 
     .level-box span {
@@ -228,6 +268,7 @@
       border-radius: 14px;
       padding: 18px 20px;
       margin-bottom: 16px;
+      animation: fadeSlideIn 0.65s ease-out;
     }
 
     .office-banner {
@@ -242,6 +283,23 @@
       font-size: 0.82rem;
     }
 
+    .live-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent-green);
+      font-weight: bold;
+    }
+
+    .live-tag::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      animation: pulseDot 1.2s infinite;
+    }
+
     .agents-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -253,6 +311,12 @@
       border: 2px solid var(--border);
       border-radius: 12px;
       padding: 14px;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .agent-desk:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-blue);
     }
 
     .speech-bubble {
@@ -265,6 +329,15 @@
       margin-bottom: 12px;
       min-height: 54px;
       position: relative;
+      animation: floatBubble 3.4s ease-in-out infinite;
+    }
+
+    .agent-desk:nth-child(2) .speech-bubble {
+      animation-delay: 0.7s;
+    }
+
+    .agent-desk:nth-child(3) .speech-bubble {
+      animation-delay: 1.4s;
     }
 
     .speech-bubble::after {
@@ -296,11 +369,12 @@
       font-size: 0.88rem;
       border: 2px solid rgba(255, 255, 255, 0.25);
       flex-shrink: 0;
+      animation: gentleBob 2.6s ease-in-out infinite;
     }
 
     .av-scalper { background: #0ea5e9; color: #082f49; }
-    .av-risk { background: #f59e0b; color: #451a03; }
-    .av-head { background: #22c55e; color: #052e16; }
+    .av-risk { background: #f59e0b; color: #451a03; animation-delay: 0.5s; }
+    .av-head { background: #22c55e; color: #052e16; animation-delay: 1s; }
 
     .agent-meta h3 { font-size: 0.9rem; color: var(--text-main); }
     .agent-meta span { font-size: 0.74rem; color: var(--text-muted); }
@@ -311,6 +385,7 @@
       border: 2px solid var(--border);
       border-radius: 12px;
       padding: 16px 20px;
+      animation: fadeSlideIn 0.75s ease-out;
     }
 
     .report-header {
@@ -345,6 +420,70 @@
       color: #fca5a5;
       min-height: 18px;
     }
+
+    /* Highlight saat data baru terdeteksi */
+    .flash-update {
+      animation: flashHighlight 0.85s ease;
+    }
+
+    /* Keyframes Animasi Ringan */
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    @keyframes spinPulse {
+      0%, 100% { transform: scale(0.9); opacity: 0.7; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
+    @keyframes scanLine {
+      0% { left: -100%; }
+      100% { left: 100%; }
+    }
+
+    @keyframes floatBubble {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2px); }
+    }
+
+    @keyframes glowGreen {
+      0%, 100% { box-shadow: 0 0 0 rgba(34, 197, 94, 0); }
+      50% { box-shadow: 0 0 14px rgba(34, 197, 94, 0.35); }
+    }
+
+    @keyframes glowRed {
+      0%, 100% { box-shadow: 0 0 0 rgba(239, 68, 68, 0); }
+      50% { box-shadow: 0 0 14px rgba(239, 68, 68, 0.35); }
+    }
+
+    @keyframes glowGold {
+      0%, 100% { box-shadow: 0 0 0 rgba(245, 185, 66, 0); }
+      50% { box-shadow: 0 0 12px rgba(245, 185, 66, 0.28); }
+    }
+
+    @keyframes flashHighlight {
+      0% { box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.75); }
+      100% { box-shadow: none; }
+    }
+
+    /* Mode hemat animasi */
+    body.no-anim *,
+    body.no-anim *::before,
+    body.no-anim *::after {
+      animation: none !important;
+      transition: none !important;
+    }
   </style>
 </head>
 <body>
@@ -368,11 +507,12 @@
           <option value="0">Manual saja</option>
         </select>
 
+        <button id="animToggleBtn" type="button" title="Aktifkan/Matikan animasi">Animasi: ON</button>
         <button id="refreshBtn" class="primary" type="button">Sync Sekarang</button>
       </div>
     </header>
 
-    <section class="signal-panel">
+    <section id="signalPanel" class="signal-panel">
       <div class="signal-top">
         <div class="signal-title">KEPUTUSAN EKSEKUSI SCALPING (M5)</div>
         <div id="actionBadge" class="action-badge">MEMUAT SINYAL...</div>
@@ -406,7 +546,7 @@
     <section class="office-stage">
       <div class="office-banner">
         <div>Status Pipeline: <strong id="pipelineStatus">MENUNGGU DATA</strong></div>
-        <div>Timeframe Utama: <strong>M5 (5 Menit)</strong></div>
+        <div class="live-tag">M5 SCALPING MONITOR</div>
       </div>
 
       <div class="agents-grid">
@@ -468,7 +608,9 @@
     const statusDot = document.getElementById("statusDot");
     const connText = document.getElementById("connText");
     const pollSelect = document.getElementById("pollInterval");
+    const animToggleBtn = document.getElementById("animToggleBtn");
     const refreshBtn = document.getElementById("refreshBtn");
+    const signalPanel = document.getElementById("signalPanel");
 
     const actionBadge = document.getElementById("actionBadge");
     const entryPrice = document.getElementById("entryPrice");
@@ -486,17 +628,29 @@
     const errorNote = document.getElementById("errorNote");
 
     let timerId = null;
+    let lastSignature = "";
+
+    function normalizeEscapedNewlines(str) {
+      if (typeof str !== "string") return "";
+      return str.replace(/\\n/g, "\n").replace(/\r\n/g, "\n");
+    }
 
     function extractField(text, labelRegex) {
       const match = (text || "").match(labelRegex);
       return match && match[1] ? match[1].trim() : null;
     }
 
+    function triggerFlash() {
+      if (document.body.classList.contains("no-anim")) return;
+      signalPanel.classList.remove("flash-update");
+      void signalPanel.offsetWidth;
+      signalPanel.classList.add("flash-update");
+    }
+
     function parseSignalDetails(data, rawText) {
       const text = rawText || "";
 
-      // Ambil dari field JSON langsung jika tersedia, atau ekstrak dari teks raw_report
-      let decision = data.decision || extractField(text, /(?:KEPUTUSAN|ACTION|SINYAL)\s*:\s*([^\n]+)/i);
+      const decision = data.decision || extractField(text, /(?:KEPUTUSAN|ACTION|SINYAL)\s*:\s*([^\n]+)/i);
       const entry = data.entry || extractField(text, /(?:ENTRY|HARGA ENTRY)\s*:\s*([^\n]+)/i) || "-";
       const sl = data.sl || extractField(text, /(?:SL|STOP LOSS)\s*:\s*([^\n]+)/i) || "-";
       const tp = data.tp || extractField(text, /(?:TP|TAKE PROFIT)\s*:\s*([^\n]+)/i) || "-";
@@ -543,21 +697,28 @@
 
     function renderRecord(record) {
       const data = record && typeof record === "object" ? record : {};
-      const reportVal = typeof data.raw_report === "string"
-        ? data.raw_report
+      const rawConverted = typeof data.raw_report === "string"
+        ? normalizeEscapedNewlines(data.raw_report)
         : JSON.stringify(data.raw_report || data, null, 2);
+
+      const signature = `${data.updated_at || ""}|${rawConverted}`;
+      if (signature !== lastSignature) {
+        lastSignature = signature;
+        triggerFlash();
+      }
 
       pipelineStatus.textContent = data.status || "AKTIF";
       scalperBubble.textContent = data.scalper_status || "Analisis struktur & momentum M5 selesai";
       riskBubble.textContent = data.risk_status || "Audit SL/TP & R:R minimal 1:1.5 selesai";
       headBubble.textContent = data.head_status || "Keputusan scalping M5 dikemas kini";
-      rawReportBox.textContent = reportVal;
+      rawReportBox.textContent = rawConverted;
       updatedAtText.textContent = `Terakhir diperbarui: ${data.updated_at || new Date().toLocaleString("id-ID")}`;
 
-      parseSignalDetails(data, reportVal);
+      parseSignalDetails(data, rawConverted);
     }
 
     async function fetchLatestBin() {
+      statusDot.className = "dot syncing";
       connText.textContent = "Menyinkronkan...";
       errorNote.textContent = "";
 
@@ -595,6 +756,12 @@
         timerId = setInterval(fetchLatestBin, intervalMs);
       }
     }
+
+    animToggleBtn.addEventListener("click", () => {
+      document.body.classList.toggle("no-anim");
+      const isOff = document.body.classList.contains("no-anim");
+      animToggleBtn.textContent = isOff ? "Animasi: OFF" : "Animasi: ON";
+    });
 
     refreshBtn.addEventListener("click", fetchLatestBin);
     pollSelect.addEventListener("change", setupPolling);
