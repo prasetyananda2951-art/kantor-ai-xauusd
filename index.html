@@ -1,3 +1,123 @@
+  <script>
+    const BIN_ID = "6b232fd61b791d55a1f95548";
+    const LATEST_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}/latest`;
+
+    const statusDot = document.getElementById("statusDot");
+    const connText = document.getElementById("connText");
+    const pollSelect = document.getElementById("pollInterval");
+    const animToggleBtn = document.getElementById("animToggleBtn");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const signalPanel = document.getElementById("signalPanel");
+    const actionBadge = document.getElementById("actionBadge");
+    const entryPrice = document.getElementById("entryPrice");
+    const slPrice = document.getElementById("slPrice");
+    const tpPrice = document.getElementById("tpPrice");
+    const rrRatio = document.getElementById("rrRatio");
+    const reasonText = document.getElementById("reasonText");
+    const pipelineStatus = document.getElementById("pipelineStatus");
+    const scalperBubble = document.getElementById("scalperBubble");
+    const riskBubble = document.getElementById("riskBubble");
+    const headBubble = document.getElementById("headBubble");
+    const rawReportBox = document.getElementById("rawReportBox");
+    const updatedAtText = document.getElementById("updatedAtText");
+    const errorNote = document.getElementById("errorNote");
+
+    let timerId = null;
+    let lastSignature = "";
+
+    function normalizeEscapedNewlines(str) {
+      if (typeof str !== "string") return "";
+      return str.replace(/\\n/g, "\n").replace(/\r\n/g, "\n");
+    }
+
+    function extractField(text, labelRegex) {
+      const match = (text || "").match(labelRegex);
+      return match && match[1] ? match[1].trim() : null;
+    }
+
+    function extractStructuredField(rawStr, key) {
+      if (!rawStr) return null;
+      const cleaned = String(rawStr)
+        .replace(/^```(?:json)?\s*/i, "")
+        .replace(/```$/i, "")
+        .trim();
+
+      try {
+        const obj = JSON.parse(cleaned);
+        if (obj && typeof obj === "object" && obj[key] !== undefined && obj[key] !== null) {
+          return String(obj[key]).trim();
+        }
+      } catch (_) {
+        // Lanjut ke pencocokan pola string kutip tunggal/ganda
+      }
+
+      const singleQuote = cleaned.match(
+        new RegExp(`'${key}'\\s*:\\s*'([\\s\\S]*?)'\\s*(?:,\\s*'[^']+'\\s*:|\\s*\\})`)
+      );
+      if (singleQuote && singleQuote[1] !== undefined) {
+        return singleQuote[1].replace(/\\'/g, "'").trim();
+      }
+
+      const doubleQuote = cleaned.match(
+        new RegExp(`"${key}"\\s*:\\s*"([\\s\\S]*?)"\\s*(?:,\\s*"[^"]+"\\s*:|\\s*\\})`)
+      );
+      if (doubleQuote && doubleQuote[1] !== undefined) {
+        return doubleQuote[1].replace(/\\"/g, '"').trim();
+      }
+
+      const plainVal = cleaned.match(
+        new RegExp(`['"]?${key}['"]?\\s*:\\s*(null|true|false|-?\\d+(?:\\.\\d+)?)`, "i")
+      );
+      if (plainVal && plainVal[1] !== undefined) {
+        return plainVal[1].toLowerCase() === "null" ? "-" : plainVal[1];
+      }
+
+      return null;
+    }
+
+    function triggerFlash() {
+      if (!signalPanel || document.body.classList.contains("no-anim")) return;
+      signalPanel.classList.remove("flash-update");
+      void signalPanel.offsetWidth;
+      signalPanel.classList.add("flash-update");
+    }
+
+    function parseSignalDetails(data, rawText) {
+      const text = rawText || "";
+      const decision = data.decision
+        || extractStructuredField(text, "decision")
+        || extractField(text, /(?:KEPUTUSAN|ACTION|SINYAL)\s*[:=]\s*([^\n]+)/i);
+
+      const entry = data.entry
+        || extractStructuredField(text, "entry")
+        || extractField(text, /(?:ENTRY|HARGA ENTRY)\s*[:=]\s*([^\n]+)/i)
+        || "-";
+
+      const sl = data.sl
+        || extractStructuredField(text, "sl")
+        || extractField(text, /(?:SL|STOP LOSS)\s*[:=]\s*([^\n]+)/i)
+        || "-";
+
+      const tp = data.tp
+        || extractStructuredField(text, "tp")
+        || extractField(text, /(?:TP|TAKE PROFIT)\s*[:=]\s*([^\n]+)/i)
+        || "-";
+
+      const rr = data.rr
+        || extractStructuredField(text, "rr")
+        || extractField(text, /(?:RR|R:R|RISK REWARD)\s*[:=]\s*([^\n]+)/i)
+        || "-";
+
+      const reason = data.reason
+        || data.reasoning
+        || extractStructuredField(text, "reasoning")
+        || extractStructuredField(text, "reason")
+        || extractField(text, /(?:ALASAN|REASON|ANALISA)\s*[:=]\s*([\s\S]+)/i);
+
+      let badgeLabel = "NO TRADE / WAIT";
+      let badgeClass = "action-badge wait";
+      const upperCheck = `${decision || ""} ${text}`.toUpperCase();
+
       if (decision) {
         const upDec = String(decision).toUpperCase();
         if (upDec.includes("BUY")) {
@@ -6,6 +126,9 @@
         } else if (upDec.includes("SELL")) {
           badgeLabel = "SELL XAUUSD (M5)";
           badgeClass = "action-badge sell";
+        } else if (upDec.includes("NO TRADE") || upDec.includes("WAIT")) {
+          badgeLabel = "NO TRADE / WAIT";
+          badgeClass = "action-badge wait";
         } else {
           badgeLabel = upDec;
           badgeClass = "action-badge wait";
@@ -21,77 +144,108 @@
         badgeClass = "action-badge sell";
       }
 
-      // Ekstrak field dari rawText bila berbentuk JSON atau string dictionary ('key': 'value')
-      function extractStructuredField(rawStr, key) {
-        if (!rawStr) return null;
-        const cleaned = String(rawStr)
-          .replace(/^```(?:json)?\s*/i, "")
-          .replace(/```$/i, "")
-          .trim();
-
-        try {
-          const obj = JSON.parse(cleaned);
-          if (obj && typeof obj === "object" && obj[key] !== undefined && obj[key] !== null) {
-            return String(obj[key]).trim();
-          }
-        } catch (_) {
-          // Lanjut ke pencocokan pola string kutip tunggal/ganda
-        }
-
-        const singleQuote = cleaned.match(
-          new RegExp(`'${key}'\\s*:\\s*'([\\s\\S]*?)'\\s*(?:,\\s*'[^']+'\\s*:|\\s*\\})`)
-        );
-        if (singleQuote && singleQuote[1] !== undefined) {
-          return singleQuote[1].replace(/\\'/g, "'").trim();
-        }
-
-        const doubleQuote = cleaned.match(
-          new RegExp(`"${key}"\\s*:\\s*"([\\s\\S]*?)"\\s*(?:,\\s*"[^"]+"\\s*:|\\s*\\})`)
-        );
-        if (doubleQuote && doubleQuote[1] !== undefined) {
-          return doubleQuote[1].replace(/\\"/g, '"').trim();
-        }
-
-        const plainVal = cleaned.match(
-          new RegExp(`['"]?${key}['"]?\\s*:\\s*(null|true|false|-?\\d+(?:\\.\\d+)?)`, "i")
-        );
-        if (plainVal && plainVal[1] !== undefined) {
-          return plainVal[1].toLowerCase() === "null" ? "-" : plainVal[1];
-        }
-
-        return null;
-      }
-
-      const finalEntry = (entry && entry !== "-")
-        ? entry
-        : (extractStructuredField(text, "entry") || "-");
-      const finalSl = (sl && sl !== "-")
-        ? sl
-        : (extractStructuredField(text, "sl") || "-");
-      const finalTp = (tp && tp !== "-")
-        ? tp
-        : (extractStructuredField(text, "tp") || "-");
-      const finalRr = (rr && rr !== "-")
-        ? rr
-        : (extractStructuredField(text, "rr") || "-");
-
-      const extractedReasoning = extractStructuredField(text, "reasoning")
-        || extractStructuredField(text, "reason");
-
-      let cleanReason = (reason && reason.trim())
-        ? reason.trim()
-        : (extractedReasoning || "");
-
-      // Jika cleanReason masih berupa objek/string berkurung {...} dengan 'reasoning', ambil isinya saja
-      if (/^\s*\{[\s\S]*'reasoning'\s*:/i.test(cleanReason) || /^\s*\{[\s\S]*"reasoning"\s*:/i.test(cleanReason)) {
+      let cleanReason = reason ? String(reason).trim() : "";
+      if (
+        /^\s*\{[\s\S]*'reasoning'\s*:/i.test(cleanReason) ||
+        /^\s*\{[\s\S]*"reasoning"\s*:/i.test(cleanReason)
+      ) {
         cleanReason = extractStructuredField(cleanReason, "reasoning") || cleanReason;
       }
 
-      actionBadge.textContent = badgeLabel;
-      actionBadge.className = badgeClass;
-      entryPrice.textContent = finalEntry;
-      slPrice.textContent = finalSl;
-      tpPrice.textContent = finalTp;
-      rrRatio.textContent = finalRr;
-      reasonText.textContent = cleanReason || "Belum ada alasan terperinci pada laporan terakhir.";
+      if (actionBadge) {
+        actionBadge.textContent = badgeLabel;
+        actionBadge.className = badgeClass;
+      }
+      if (entryPrice) entryPrice.textContent = entry || "-";
+      if (slPrice) slPrice.textContent = sl || "-";
+      if (tpPrice) tpPrice.textContent = tp || "-";
+      if (rrRatio) rrRatio.textContent = rr || "-";
+      if (reasonText) {
+        reasonText.textContent = cleanReason || "Belum ada alasan terperinci pada laporan terakhir.";
+      }
     }
+
+    function renderRecord(record) {
+      const data = record && typeof record === "object" ? record : {};
+      const rawConverted = typeof data.raw_report === "string"
+        ? normalizeEscapedNewlines(data.raw_report)
+        : JSON.stringify(data.raw_report || data, null, 2);
+
+      const signature = `${data.updated_at || ""}|${rawConverted}`;
+      if (signature !== lastSignature) {
+        lastSignature = signature;
+        triggerFlash();
+      }
+
+      if (pipelineStatus) pipelineStatus.textContent = data.status || "AKTIF";
+      if (scalperBubble) {
+        scalperBubble.textContent = data.scalper_status || "Analisis struktur & momentum M5 selesai";
+      }
+      if (riskBubble) {
+        riskBubble.textContent = data.risk_status || "Audit SL/TP & R:R minimal 1:1.5 selesai";
+      }
+      if (headBubble) {
+        headBubble.textContent = data.head_status || "Keputusan scalping M5 dikemas kini";
+      }
+      if (rawReportBox) rawReportBox.textContent = rawConverted;
+      if (updatedAtText) {
+        updatedAtText.textContent = `Terakhir diperbarui: ${data.updated_at || new Date().toLocaleString("id-ID")}`;
+      }
+
+      parseSignalDetails(data, rawConverted);
+    }
+
+    async function fetchLatestBin() {
+      if (statusDot) statusDot.className = "dot syncing";
+      if (connText) connText.textContent = "Menyinkronkan...";
+      if (errorNote) errorNote.textContent = "";
+
+      try {
+        const res = await fetch(`${LATEST_URL}?_t=${Date.now()}`, {
+          method: "GET",
+          cache: "no-store"
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} saat membaca bin ${BIN_ID}`);
+        }
+
+        const json = await res.json();
+        const record = json.record ?? json;
+        renderRecord(record);
+
+        if (statusDot) statusDot.className = "dot ok";
+        const jam = new Date().toLocaleTimeString("id-ID");
+        if (connText) connText.textContent = `Terhubung • Sync ${jam}`;
+      } catch (err) {
+        if (statusDot) statusDot.className = "dot err";
+        if (connText) connText.textContent = "Gagal terhubung";
+        if (errorNote) errorNote.textContent = `Catatan koneksi: ${err.message}`;
+      }
+    }
+
+    function setupPolling() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+      const intervalMs = pollSelect ? Number(pollSelect.value) : 0;
+      if (intervalMs > 0) {
+        timerId = setInterval(fetchLatestBin, intervalMs);
+      }
+    }
+
+    if (animToggleBtn) {
+      animToggleBtn.addEventListener("click", () => {
+        document.body.classList.toggle("no-anim");
+        const isOff = document.body.classList.contains("no-anim");
+        animToggleBtn.textContent = isOff ? "Animasi: OFF" : "Animasi: ON";
+      });
+    }
+
+    if (refreshBtn) refreshBtn.addEventListener("click", fetchLatestBin);
+    if (pollSelect) pollSelect.addEventListener("change", setupPolling);
+
+    fetchLatestBin();
+    setupPolling();
+  </script>
